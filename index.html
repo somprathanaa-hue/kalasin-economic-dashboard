@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard ภาวะเศรษฐกิจและสังคมของครัวเรือน พ.ศ. 2558–2568</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--pri:#1e40af;--acc:#0ea5e9;--ok:#059669;--warn:#b45309;--bad:#dc2626;--line:#e5e7eb}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#1e3a8a,#0369a1);color:#fff;padding:22px 28px}
+header h1{margin:0;font-size:1.45rem}
+header p{margin:4px 0 0;opacity:.85;font-size:.95rem}
+.wrap{max-width:1400px;margin:0 auto;padding:18px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;background:var(--card);padding:16px;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.06);position:sticky;top:0;z-index:10}
+.filters label{font-size:.8rem;color:var(--muted);font-weight:600;display:block;margin-bottom:4px}
+select,button{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-family:inherit;font-size:.95rem;background:#fff}
+select:disabled{background:#f3f4f6;color:#9ca3af}
+button{background:var(--pri);color:#fff;border:none;cursor:pointer;font-weight:600}
+button.sec{background:#e0e7ff;color:var(--pri)}
+.crumb{margin:16px 0 6px;font-size:1.05rem;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.crumb b{color:var(--pri)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:600}
+.b-ok{background:#d1fae5;color:var(--ok)}.b-bad{background:#fee2e2;color:var(--bad)}.b-info{background:#e0f2fe;color:#0369a1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:10px 0 14px}
+.kpi{background:var(--card);border-radius:14px;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.05);border-left:5px solid var(--acc)}
+.kpi .t{font-size:.85rem;color:var(--muted)}
+.kpi .v{font-size:1.55rem;font-weight:700;margin:4px 0}
+.kpi .v small{font-size:.8rem;font-weight:400;color:var(--muted)}
+.kpi .s{font-size:.8rem;color:var(--muted)}
+.good{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}.neu{color:var(--muted);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:14px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.card h3{margin:0 0 4px;font-size:1rem}
+.card .sub{font-size:.8rem;color:var(--muted);margin-bottom:8px;min-height:1em}
+.chart{position:relative;height:310px}
+.nodata{display:none;position:absolute;inset:0;align-items:center;justify-content:center;color:var(--muted);background:#fafafa;border-radius:10px;text-align:center;padding:20px}
+.tbl{overflow:auto;max-height:440px;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff}
+thead th{background:#eef2ff;position:sticky;top:0;z-index:1}
+thead th:first-child{background:#eef2ff;z-index:2}
+.row-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.row-head button{width:auto;padding:8px 14px}
+.notes{margin:0;padding-left:20px}
+.notes li{margin-bottom:6px;font-size:.88rem}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dashboard ภาวะเศรษฐกิจและสังคมของครัวเรือน พ.ศ. 2558–2568</h1>
+  <p>รายได้ ค่าใช้จ่าย และหนี้สินครัวเรือน ระดับประเทศ ภาค กลุ่มจังหวัดร้อย-แก่น-สาร-สินธุ์ และรายจังหวัด</p>
+</header>
+
+<div class="wrap">
+  <div class="filters">
+    <div><label>1) ระดับภาค</label><select id="selR"></select></div>
+    <div><label>2) ระดับกลุ่มจังหวัด</label><select id="selG"></select></div>
+    <div><label>3) ระดับจังหวัด</label><select id="selP"></select></div>
+    <div><label>ตั้งแต่ปี พ.ศ.</label><select id="yF"></select></div>
+    <div><label>ถึงปี พ.ศ.</label><select id="yT"></select></div>
+    <div><label>ตัวชี้วัดสำหรับเปรียบเทียบ</label><select id="selI"></select></div>
+    <div><label>&nbsp;</label><button class="sec" id="btnReset">ล้างตัวกรอง</button></div>
+  </div>
+
+  <div class="crumb" id="crumb"></div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid">
+    <div class="card"><h3>แนวโน้มรายได้ ค่าใช้จ่าย และหนี้สิน</h3><div class="sub">เส้น = บาท/เดือน (แกนซ้าย) · แท่ง = หนี้สินต่อครัวเรือน (แกนขวา)</div>
+      <div class="chart"><canvas id="cTrend"></canvas><div class="nodata"></div></div></div>
+    <div class="card"><h3 id="tCompare">เปรียบเทียบกับพื้นที่ระดับบน</h3><div class="sub">พื้นที่ที่เลือกเทียบกับกลุ่มจังหวัด ภาค และประเทศ</div>
+      <div class="chart"><canvas id="cCompare"></canvas><div class="nodata"></div></div></div>
+    <div class="card"><h3>โครงสร้างค่าใช้จ่ายต่อเดือน</h3><div class="sub">ค่าใช้จ่ายเพื่อการอุปโภคบริโภค และค่าใช้จ่ายที่ไม่เกี่ยวกับการอุปโภคบริโภค</div>
+      <div class="chart"><canvas id="cExp"></canvas><div class="nodata"></div></div></div>
+    <div class="card"><h3 id="tInc">โครงสร้างรายได้ต่อเดือน</h3><div class="sub" id="sInc"></div>
+      <div class="chart"><canvas id="cInc"></canvas><div class="nodata"></div></div></div>
+    <div class="card"><h3 id="tDebt">วัตถุประสงค์ของการก่อหนี้</h3><div class="sub" id="sDebt"></div>
+      <div class="chart"><canvas id="cDebt"></canvas><div class="nodata"></div></div></div>
+    <div class="card"><h3 id="tProv">เปรียบเทียบ 4 จังหวัด ร้อย-แก่น-สาร-สินธุ์</h3><div class="sub" id="sProv"></div>
+      <div class="chart"><canvas id="cProv"></canvas><div class="nodata"></div></div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="row-head"><h3 style="margin:0">ตารางข้อมูลรายละเอียด</h3><button id="btnCsv">ดาวน์โหลด CSV</button></div>
+    <div class="tbl"><table id="tbl"></table></div>
+  </div>
+
+  <div class="card"><h3>หมายเหตุและคุณภาพข้อมูล</h3><ul class="notes" id="notes"></ul></div>
+</div>
+<footer>ที่มา: ไฟล์ Data ses_2.xlsx (การสำรวจภาวะเศรษฐกิจและสังคมของครัวเรือน) · หน่วย: บาท ยกเว้นระบุไว้เป็นอย่างอื่น</footer>
+
+<script>
+/* ===================== 1) ข้อมูลดิบ (ตรงตามไฟล์ต้นฉบับ 110 แถว) ===================== */
+const FIELDS=['hh','exp','expC','expN','inc','incM','work','wage','biz','farm','aid','prop','incNM','incO','debt','dHouse','dEdu','dCons','dBiz','dFarm','dOth','dIn','dOut'];
+const RAW=[];
+function R(y,c,hh,exp,expC,expN,inc,debt){RAW.push([y,c,hh||0,exp||0,expC||0,expN||0,inc||0,0,0,0,0,0,0,0,0,0,debt||0,0,0,0,0,0,0,0,0]);}
+function P(y,c,...v){while(v.length<23)v.push(0);RAW.push([y,c,...v]);}
+const KG='Throughout the kingdom',BK='Bangkok and',CE='Central Region',NO='North Region',NEc='Northeast',SO='South';
+// 2558
+R(2558,KG,2.9,21157,18336,2821,26915,156770);R(2558,BK,2.6,30882,26104,4778,41002,171837);R(2558,CE,2.8,21055,18318,2737,26601,142056);
+R(2558,NO,2.8,15268,13382,1886,18952,145346);R(2558,NEc,3.0,17032,14845,2187,21094,160675);R(2558,SO,3.1,21293,18319,2974,26286,163892);
+P(2558,'cwt40',2.8,16880,15018,1862,21337,17930,14983,9396,3061,2526,2827,120,3306,102,62493,6768.8,382.1,37491.2,2827.0,15023.7,0,61474,1019);
+P(2558,'cwt44',2.8,14654,12874,1780,18540,15013,10325,6017,2934,1374,4562,126,3041,487,128258,8012.4,2086.1,79188.7,20741.3,17715.5,513.7,127711,547);
+P(2558,'cwt45',2.8,17756,15343,2413,19990,13946,10802,6340,4000,462,3021,123,4862,1183,149907,58919.3,13452.0,43556.2,9622.6,24356.6,0,149375,531);
+P(2558,'cwt46',3.2,12747,11466,1281,15452,12510,9160,4240,1887,3033,3223,127,2833,109,131577,24990.7,413.4,56519.0,16586.1,33067.9,0,131313,264);
+// 2559
+R(2559,KG,2.8,21144,0,21144);R(2559,BK,2.4,32091,0,32091);R(2559,CE,2.8,20493,0,20493);R(2559,NO,2.7,15769,0,15769);R(2559,NEc,2.9,16276,0,16276);R(2559,SO,3.1,21314,0,21314);
+P(2559,'cwt40',2.8,15092,13523,1569);P(2559,'cwt44',3.0,18431,14894,3537);P(2559,'cwt45',2.9,16380,14639,1741);P(2559,'cwt46',3.2,11970,10726,1244);
+// 2560
+R(2560,KG,2.9,21437,18642,2795,26946,178994);R(2560,BK,2.4,33126,28849,4277,41897,219505);R(2560,CE,2.8,21120,18168,2952,27042,153243);
+R(2560,NO,2.8,15329,13377,1952,19046,167952);R(2560,NEc,3.0,16513,14549,1964,20271,179923);R(2560,SO,3.1,21381,18420,2961,26913,170177);
+P(2560,'cwt40',2.4,16544,14701,1843,19848,15931,12521,7653,2907,1962,3376,34,3629,288,90787,22770.45,1468.54,46780.27,6285.44,13298.3,183.53,89464,1322);
+P(2560,'cwt44',3.1,17665,15166,2499,20138,16145,11520,7855,2812,854,4402,222,3396,597,248623,65892.64,3630.79,111386.25,23051.84,43998.17,663.49,246652,1971);
+P(2560,'cwt45',2.8,16770,14469,2301,19027,12641,8944,5172,2945,827,3587,110,5166,1220,182396,26649.33,6980.14,91232.64,9740.28,46786.4,1007.03,182089,306);
+P(2560,'cwt46',3.0,11541,10188,1353,14264,11422,7886,4437,1580,1869,3413,124,2571,271,134002,21686.86,5513.94,47550.13,18574.75,40676.08,0,133493,508);
+// 2561
+R(2561,KG,2.8,21346,0,21346);R(2561,BK,2.5,33408,0,33408);R(2561,CE,2.7,21168,0,21168);R(2561,NO,2.7,15240,0,15240);R(2561,NEc,3.0,16343,0,16343);R(2561,SO,3.1,20660,0,20660);
+P(2561,'cwt40',2.6,17589,15371,2218);P(2561,'cwt44',2.9,17287,14005,3282);P(2561,'cwt45',2.7,15686,13762,1924);P(2561,'cwt46',3.0,11858,10414,1444);
+// 2562
+R(2562,KG,2.7,20742,17945,2797,26018,164055);R(2562,BK,2.4,30778,26156,4622,37751,190849);R(2562,CE,2.7,20645,17825,2820,25782,136054);
+R(2562,NO,2.6,15644,13678,1966,20270,154178);R(2562,NEc,2.9,16553,14660,1893,20600,180228);R(2562,SO,3.0,19600,16931,2669,25647,150128);
+P(2562,'cwt40',2.4,17663,15575,2088,19253,15219,11662,7119,3333,1210,3488,70,3721,312,75036,22670.47,569.18,31627.34,6928.81,13192.74,47.8,74967,70);
+P(2562,'cwt44',2.8,18309,15934,2375,22192,17179,11886,6828,3749,1310,5113,179,4561,452,224948,63205.27,10944.46,82641.93,26295.83,40921.77,938.32,224581,367);
+P(2562,'cwt45',2.8,17320,15037,2283,18819,13113,9175,5250,3348,577,3891,47,4620,1086,97318,10652.79,4583.33,57420.4,4810.77,19690.78,160.07,96531,787);
+P(2562,'cwt46',2.8,13076,11503,1573,19089,15471,10870,4943,4101,1827,4350,251,3375,242,190144,28906.33,1316.03,60185.29,57497.63,41494.51,744.61,189894,251);
+// 2563
+R(2563,KG,2.6,21329,0,21329);R(2563,BK,2.3,31142,0,31142);R(2563,CE,2.6,21771,0,21771);R(2563,NO,2.5,16490,0,16490);R(2563,NEc,2.8,16810,0,16810);R(2563,SO,3.0,19641,0,19641);
+P(2563,'cwt40',2.4,16845,15120,1725);P(2563,'cwt44',2.6,17210,15430,1780);P(2563,'cwt45',2.5,16520,14800,1720);P(2563,'cwt46',2.8,15930,14100,1830);
+// 2564
+R(2564,KG,0,21616,18802,2814,27352,205679);R(2564,BK,0,31382,26762,4620,39047,225940);R(2564,CE,0,22332,19451,2881,28166,189455);
+R(2564,NO,0,16441,14295,2146,20995,201724);R(2564,NEc,0,16869,14849,2020,21587,215853);R(2564,SO,0,20628,17665,2963,26621,185120);
+P(2564,'cwt40',2.2,15055,13548,1507,18028,13876,10425,6077,2234,2114,3441,11,4033,120,47602,6189.44,0,32705.23,886.83,7820.53,0,47396,206);
+P(2564,'cwt44',3.0,20000,17434,2566,26542,20256,13708,7410,4602,1696,6318,230,5456,830,343780,126566.43,2885.74,108058.27,46710.75,57218.62,2340.62,343457,324);
+P(2564,'cwt45',2.5,15607,13545,2062,17714,13417,8979,6405,2090,484,4333,104,3905,392,155726,66379.67,4533.54,36311.84,9115.61,39108.58,276.94,146815,8911);
+P(2564,'cwt46',3.0,14399,12604,1795,19398,15058,9708,5064,2279,2365,5212,137,4063,278,191828,29053.27,1537.04,95590.89,14880.25,50531.48,235.49,190717,1111);
+// 2565
+R(2565,KG,0,22372,0,22372);R(2565,BK,0,28926,0,28926);R(2565,CE,0,23257,0,23257);R(2565,NO,0,17718,0,17718);R(2565,NEc,0,18582,0,18582);R(2565,SO,0,21907,0,21907);
+P(2565,'cwt40',2.5,17343,15622,1721);P(2565,'cwt44',2.6,16974,15051,1923);P(2565,'cwt45',2.9,18756,16201,2555);P(2565,'cwt46',2.9,15802,13755,2047);
+// 2566
+R(2566,KG,2.7,23695,20645,3050,29030,197255);R(2566,BK,2.4,32096,27899,4197,39087,207985);R(2566,CE,2.6,24635,21134,3501,30200,182494);
+R(2566,NO,2.6,18961,16768,2193,24040,182968);R(2566,NEc,2.8,18676,16540,2136,22524,200540);R(2566,SO,3.0,23263,20149,3114,28532,217716);
+P(2566,'cwt40',2.4,17191,15656,1535,19326,15409,12127,7991,2865,1272,3239,43,3742,175,62884,10281.84,569.95,25883.0,4375.06,21730.25,43.75,61645,1239);
+P(2566,'cwt44',2.5,18142,16577,1565,21169,16646,9715,5042,3393,1279,6817,115,4249,274,154313,25144.91,5049.08,69746.05,16742.26,37395.92,234.85,154119,194);
+P(2566,'cwt45',2.8,19675,17090,2585,20354,14835,10372,6201,2758,1413,4135,328,4796,724,161510,57387.19,3585.23,41246.21,7918.92,50998.88,373.26,161385,124);
+P(2566,'cwt46',2.8,16247,14591,1656,20600,16193,10687,4884,3073,2730,5312,194,4250,157,164052,26176.49,3336.65,73982.47,13219.82,47198.8,137.66,163364,688);
+// 2567
+R(2567,KG,0,0,0,0);R(2567,BK,0,32250,0,32250);R(2567,CE,0,0,0,0);R(2567,NO,0,0,0,0);R(2567,NEc,0,0,0,0);R(2567,SO,0,0,0,0);
+P(2567,'cwt40',2.3,17850,16120,1730);P(2567,'cwt44',2.4,18600,16850,1750);P(2567,'cwt45',2.5,17200,15300,1900);P(2567,'cwt46',2.6,17900,16050,1850);
+// 2568
+R(2568,KG,2.5,22420,19482,2938,26915,156770);R(2568,BK,2.3,30674,26450,4224,41002,171837);R(2568,CE,2.4,23065,20012,3053,26601,142056);
+R(2568,NO,2.5,17849,15530,2319,18952,145346);R(2568,NEc,2.7,17957,15610,2347,21094,160675);R(2568,SO,2.7,21854,18920,2934,26286,163892);
+P(2568,'cwt40',2.2,16738,15253,1485,19304,15205,11031,7070,2654,1307,4147,27,4000,99,42148,4928.24,0,17940.74,2462.54,16805.63,11.19,41418,730);
+P(2568,'cwt44',2.4,17923,16351,1572,21185,16612,9308,4970,2927,1412,7127,176,4213,360,145579,21851.15,1670.92,62226.35,5573.36,54256.89,0,145383,196);
+P(2568,'cwt45',2.5,16231,14271,1960,19361,14344,7736,4631,1892,1213,6536,72,4672,345,128805,16285.06,3635.63,55466.63,10778.76,42638.87,0,128767,38);
+P(2568,'cwt46',2.7,16799,15129,1670,22011,17090,10952,5262,3364,2327,5875,262,4575,346,143179,8426.87,797.84,66363.86,8627.65,58963.07,0,142953,226);
+
+/* ===================== 2) โครงสร้างพื้นที่ (Master Dictionary) ===================== */
+const AREAS={
+  K:{file:KG,th:'ทั่วราชอาณาจักร',level:'ประเทศ'},
+  BKK:{file:BK,th:'กรุงเทพมหานครและนนทบุรี ปทุมธานี สมุทรปราการ',level:'ภาค',parent:'K'},
+  C:{file:CE,th:'ภาคกลาง',level:'ภาค',parent:'K'},
+  N:{file:NO,th:'ภาคเหนือ',level:'ภาค',parent:'K'},
+  NE:{file:NEc,th:'ภาคตะวันออกเฉียงเหนือ',level:'ภาค',parent:'K'},
+  S:{file:SO,th:'ภาคใต้',level:'ภาค',parent:'K'},
+  RKSS:{th:'กลุ่มจังหวัดร้อย-แก่น-สาร-สินธุ์',level:'กลุ่มจังหวัด',parent:'NE',members:['P45','P40','P44','P46']},
+  P45:{file:'cwt45',th:'ร้อยเอ็ด',level:'จังหวัด',parent:'RKSS'},
+  P40:{file:'cwt40',th:'ขอนแก่น',level:'จังหวัด',parent:'RKSS'},
+  P44:{file:'cwt44',th:'มหาสารคาม',level:'จังหวัด',parent:'RKSS'},
+  P46:{file:'cwt46',th:'กาฬสินธุ์',level:'จังหวัด',parent:'RKSS'}
+};
+const FILE2KEY={};Object.entries(AREAS).forEach(([k,a])=>{if(a.file)FILE2KEY[a.file]=k;});
+const YEARS=[2558,2559,2560,2561,2562,2563,2564,2565,2566,2567,2568];
+
+/* ===================== 3) ทำความสะอาดข้อมูล + ตรวจจับความผิดปกติ ===================== */
+const DB={},FLAGS=[];
+const fmt=(v,d=0)=>v==null||isNaN(v)?'–':Number(v).toLocaleString('th-TH',{minimumFractionDigits:d,maximumFractionDigits:d});
+const nz=x=>x>0?x:null;
+function clean(o,k,y){
+  o.hh=nz(o.hh);o.exp=nz(o.exp);o.inc=nz(o.inc);o.debt=nz(o.debt);
+  if(o.exp&&o.expC===0&&o.expN===o.exp){
+    o.expC=null;o.expN=null;
+    FLAGS.push({k,y,m:`ปี ${y}: ไฟล์ต้นฉบับบันทึกค่าใช้จ่ายรวม (${fmt(o.exp)} บาท) ไว้ในช่อง "ไม่เกี่ยวกับการอุปโภคบริโภค" และช่องอุปโภคบริโภค = 0 จึงไม่แสดงการแยกประเภทค่าใช้จ่ายของปีนี้`});
+  }else{o.expC=nz(o.expC);o.expN=nz(o.expN);}
+  if(!o.incM)['incM','work','wage','biz','farm','aid','prop','incNM','incO'].forEach(f=>o[f]=null);
+  const dp=['dHouse','dEdu','dCons','dBiz','dFarm','dOth'];
+  if(!o.debt||dp.reduce((s,f)=>s+o[f],0)===0)dp.forEach(f=>o[f]=null);
+  if(!o.debt||(o.dIn+o.dOut)===0){o.dIn=null;o.dOut=null;}
+}
+const UNKNOWN=[];
+RAW.forEach(r=>{
+  const [y,fc,...v]=r;const k=FILE2KEY[fc];
+  if(!k){UNKNOWN.push(fc);return;}
+  const o={};FIELDS.forEach((f,i)=>o[f]=v[i]);clean(o,k,y);
+  (DB[k]=DB[k]||{})[y]=o;
+});
+Object.keys(DB).forEach(k=>YEARS.forEach((y1,i)=>YEARS.slice(i+1).forEach(y2=>{
+  const a=DB[k][y1],b=DB[k][y2];
+  if(a&&b&&a.inc&&a.debt&&a.inc===b.inc&&a.debt===b.debt)
+    FLAGS.push({k,y:y2,m:`ปี ${y2}: รายได้ (${fmt(b.inc)}) และหนี้สิน (${fmt(b.debt)}) ซ้ำกับปี ${y1} ทุกตัว — ควรตรวจสอบกับแหล่งข้อมูลต้นฉบับ`});
+})));
+// ค่ากลุ่มจังหวัด = ค่าเฉลี่ยอย่างง่าย 4 จังหวัด (เฉพาะปีที่ข้อมูลครบ)
+DB.RKSS={};
+YEARS.forEach(y=>{const o={};FIELDS.forEach(f=>{const vs=AREAS.RKSS.members.map(m=>DB[m][y][f]);o[f]=vs.every(v=>v!=null)?vs.reduce((a,b)=>a+b,0)/vs.length:null;});DB.RKSS[y]=o;});
+
+function val(k,y,f){const o=DB[k]&&DB[k][y];if(!o)return null;
+  if(f==='gap')return o.inc!=null&&o.exp!=null?o.inc-o.exp:null;
+  if(f==='dti')return o.debt!=null&&o.inc!=null?o.debt/(o.inc*12):null;
+  return o[f]??null;}
+
+/* ===================== 4) ตรวจสอบความสอดคล้องระดับจังหวัด 100% ===================== */
+function verify(){
+  const errs=[...UNKNOWN.map(c=>'พบรหัสที่ไม่รู้จัก: '+c)];
+  Object.entries(FILE2KEY).forEach(([fc,k])=>{
+    const ys=Object.keys(DB[k]||{}).map(Number);
+    if(ys.length!==YEARS.length||!YEARS.every(y=>ys.includes(y)))errs.push(`${AREAS[k].th}: จำนวนปีไม่ครบ`);
+  });
+  AREAS.RKSS.members.forEach(k=>{
+    if(AREAS[k].parent!=='RKSS'||FILE2KEY[AREAS[k].file]!==k)errs.push(`${AREAS[k].th}: รหัสไม่ตรงกับชื่อจังหวัด`);
+  });
+  return {ok:!errs.length,rows:RAW.length-UNKNOWN.length,total:RAW.length,errs};
+}
+const VER=verify();
+
+/* ===================== 5) UI ===================== */
+const $=id=>document.getElementById(id);
+const IND={inc:['รายได้เฉลี่ยต่อเดือน (บาท)',0],exp:['ค่าใช้จ่ายเฉลี่ยต่อเดือน (บาท)',0],expC:['ค่าใช้จ่ายเพื่อการอุปโภคบริโภค (บาท)',0],
+  gap:['รายได้ส่วนเกิน: รายได้ − ค่าใช้จ่าย (บาท/เดือน)',0],debt:['หนี้สินเฉลี่ยต่อครัวเรือน (บาท)',0],dti:['หนี้สินต่อรายได้ทั้งปี (เท่า)',2],hh:['ขนาดครัวเรือนเฉลี่ย (คน)',1]};
+const COL={inc:'#2563eb',exp:'#f59e0b',debt:'#ef4444'};
+const PAL=['#2563eb','#10b981','#f59e0b','#8b5cf6','#ef4444','#0ea5e9','#64748b'];
+Chart.defaults.font.family="'Sarabun',sans-serif";
+
+function opt(o,list){$(o).innerHTML=list.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');}
+opt('selR',[['K','ทั่วราชอาณาจักร (ทุกภาค)'],['BKK','กรุงเทพฯ และปริมณฑล'],['C','ภาคกลาง'],['N','ภาคเหนือ'],['NE','ภาคตะวันออกเฉียงเหนือ'],['S','ภาคใต้']]);
+opt('yF',YEARS.map(y=>[y,y]));opt('yT',YEARS.map(y=>[y,y]));$('yT').value=2568;
+opt('selI',Object.entries(IND).map(([k,v])=>[k,v[0]]));
+
+function onRegion(){
+  if($('selR').value==='NE'){opt('selG',[['','— ภาพรวมทั้งภาค —'],['RKSS','ร้อย-แก่น-สาร-สินธุ์']]);$('selG').disabled=false;}
+  else{opt('selG',[['','ไม่มีข้อมูลกลุ่มจังหวัดในภาคนี้']]);$('selG').disabled=true;}
+  onGroup();
+}
+function onGroup(){
+  if($('selG').value==='RKSS'){
+    opt('selP',[['','— ภาพรวมทั้งกลุ่ม —'],...AREAS.RKSS.members.map(k=>[k,`${AREAS[k].th} (${AREAS[k].file})`])]);$('selP').disabled=false;
+  }else{opt('selP',[['','เลือกกลุ่มจังหวัดก่อน']]);$('selP').disabled=true;}
+  render();
+}
+const cur=()=>$('selP').value||$('selG').value||$('selR').value;
+function lineage(k){const L=[];let x=k;while(x){L.push(x);x=AREAS[x].parent;}return L;}
+function range(){let a=+$('yF').value,b=+$('yT').value;if(a>b){[a,b]=[b,a];$('yF').value=a;$('yT').value=b;}return YEARS.filter(y=>y>=a&&y<=b);}
+function latestIn(k,f,yrs){for(let i=yrs.length-1;i>=0;i--){const v=val(k,yrs[i],f);if(v!=null)return{y:yrs[i],v};}return null;}
+
+const charts={};
+function draw(id,cfg,empty){
+  if(charts[id]){charts[id].destroy();delete charts[id];}
+  const nd=$(id).parentElement.querySelector('.nodata');
+  if(empty){$(id).style.display='none';nd.textContent=empty;nd.style.display='flex';return;}
+  $(id).style.display='block';nd.style.display='none';charts[id]=new Chart($(id),cfg);
+}
+const lineOpts=(dec=0,extra={})=>({responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+  plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.parsed.y,c.dataset.dec??dec)}`}}},
+  scales:Object.assign({y:{ticks:{callback:v=>fmt(v,dec)}}},extra)});
+const pieOpts={responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right'},
+  tooltip:{callbacks:{label:c=>{const t=c.dataset.data.reduce((a,b)=>a+(b||0),0);return `${c.label}: ${fmt(c.parsed)} บาท (${fmt(c.parsed/t*100,1)}%)`;}}}}};
+const allNull=a=>a.every(v=>v==null);
+
+function render(){
+  const k=cur(),yrs=range(),A=AREAS[k],ind=$('selI').value;
+  // breadcrumb + badges
+  const L=lineage(k).reverse();
+  $('crumb').innerHTML=L.map(x=>x===k?`<b>${AREAS[x].th}</b>`:AREAS[x].th).join(' › ')+
+    ` <span class="badge b-info">ระดับ${A.level}${A.file?' · รหัสในไฟล์: '+A.file:''}</span>`+
+    ` <span class="badge b-info">ปี ${yrs[0]}–${yrs[yrs.length-1]}</span>`+
+    (VER.ok?` <span class="badge b-ok">✔ ตรวจสอบความสอดคล้องผ่าน ${VER.rows}/${VER.total} แถว · จังหวัดตรงกับรหัส 100%</span>`
+           :` <span class="badge b-bad">✖ พบความไม่สอดคล้อง: ${VER.errs.join('; ')}</span>`);
+
+  // KPI cards
+  const K=[['inc','รายได้เฉลี่ยต่อเดือน','บาท',0,1],['exp','ค่าใช้จ่ายเฉลี่ยต่อเดือน','บาท',0,-1],['gap','รายได้ส่วนเกิน (รายได้ − ค่าใช้จ่าย)','บาท/เดือน',0,1],
+           ['debt','หนี้สินเฉลี่ยต่อครัวเรือน','บาท',0,-1],['dti','หนี้สินต่อรายได้ทั้งปี','เท่า',2,-1],['hh','ขนาดครัวเรือนเฉลี่ย','คน',1,0]];
+  $('kpis').innerHTML=K.map(([f,t,u,d,g])=>{
+    const L1=latestIn(k,f,yrs);if(!L1)return `<div class="kpi"><div class="t">${t}</div><div class="v">–</div><div class="s">ไม่มีข้อมูลในช่วงปีที่เลือก</div></div>`;
+    const prev=latestIn(k,f,yrs.filter(y=>y<L1.y));let ch='ไม่มีปีก่อนหน้าให้เทียบ';
+    if(prev){const p=f==='gap'||f==='dti'?L1.v-prev.v:(L1.v-prev.v)/Math.abs(prev.v)*100;
+      const cls=g===0||p===0?'neu':(p*g>0?'good':'bad');
+      ch=`<span class="${cls}">${p>0?'▲':p<0?'▼':'■'} ${f==='gap'?fmt(Math.abs(p))+' บาท':f==='dti'?fmt(Math.abs(p),2)+' เท่า':fmt(Math.abs(p),1)+'%'}</span> เทียบปี ${prev.y}`;}
+    return `<div class="kpi"><div class="t">${t}</div><div class="v">${fmt(L1.v,d)} <small>${u}</small></div><div class="s">ข้อมูลปี ${L1.y} · ${ch}</div></div>`;
+  }).join('');
+
+  // Trend
+  const inc=yrs.map(y=>val(k,y,'inc')),exp=yrs.map(y=>val(k,y,'exp')),debt=yrs.map(y=>val(k,y,'debt'));
+  draw('cTrend',allNull([...inc,...exp,...debt])?null:{type:'bar',data:{labels:yrs,datasets:[
+    {type:'line',label:'รายได้/เดือน',data:inc,borderColor:COL.inc,backgroundColor:COL.inc,tension:.3,spanGaps:true,yAxisID:'y',order:1},
+    {type:'line',label:'ค่าใช้จ่าย/เดือน',data:exp,borderColor:COL.exp,backgroundColor:COL.exp,tension:.3,spanGaps:true,yAxisID:'y',order:2},
+    {type:'bar',label:'หนี้สิน/ครัวเรือน (แกนขวา)',data:debt,backgroundColor:'rgba(239,68,68,.25)',borderColor:COL.debt,borderWidth:1,yAxisID:'y2',order:3}]},
+    options:lineOpts(0,{y2:{position:'right',grid:{drawOnChartArea:false},ticks:{callback:v=>fmt(v)}}})},
+    allNull([...inc,...exp,...debt])?'ไม่มีข้อมูลในช่วงปีที่เลือก':null);
+
+  // Compare with higher levels
+  const [it,idc]=IND[ind];$('tCompare').textContent='เปรียบเทียบกับพื้นที่ระดับบน: '+it;
+  const ds=lineage(k).map((x,i)=>({label:AREAS[x].th,data:yrs.map(y=>val(x,y,ind)),borderColor:PAL[i],backgroundColor:PAL[i],borderWidth:x===k?3.5:2,tension:.3,spanGaps:true,dec:idc}));
+  draw('cCompare',{type:'line',data:{labels:yrs,datasets:ds},options:lineOpts(idc)},allNull(ds.flatMap(d=>d.data))?'ไม่มีข้อมูลตัวชี้วัดนี้ในช่วงปีที่เลือก':null);
+
+  // Expenditure structure
+  const eC=yrs.map(y=>val(k,y,'expC')),eN=yrs.map(y=>val(k,y,'expN'));
+  draw('cExp',{type:'bar',data:{labels:yrs,datasets:[
+    {label:'อุปโภคบริโภค',data:eC,backgroundColor:'#0ea5e9'},{label:'ไม่เกี่ยวกับการอุปโภคบริโภค',data:eN,backgroundColor:'#f59e0b'}]},
+    options:lineOpts(0,{x:{stacked:true},y:{stacked:true,ticks:{callback:v=>fmt(v)}}})},allNull([...eC,...eN])?'ไม่มีข้อมูลการแยกประเภทค่าใช้จ่ายในช่วงปีที่เลือก':null);
+
+  // Income structure
+  const LI=latestIn(k,'incM',yrs);
+  if(LI){const o=DB[k][LI.y];$('tInc').textContent=`โครงสร้างรายได้ต่อเดือน (ปี ${LI.y})`;
+    $('sInc').textContent=`รายได้ทั้งสิ้น ${fmt(o.inc)} บาท/เดือน`;
+    draw('cInc',{type:'doughnut',data:{labels:['ค่าจ้างและเงินเดือน','กำไรจากธุรกิจ','กำไรจากการเกษตร','เงินช่วยเหลือ','รายได้จากทรัพย์สิน','รายได้ไม่เป็นตัวเงิน','รายรับอื่น ๆ'],
+      datasets:[{data:[o.wage,o.biz,o.farm,o.aid,o.prop,o.incNM,o.incO],backgroundColor:PAL}]},options:pieOpts});}
+  else{$('tInc').textContent='โครงสร้างรายได้ต่อเดือน';$('sInc').textContent='';draw('cInc',null,'ไฟล์ต้นฉบับมีรายละเอียดแหล่งที่มาของรายได้เฉพาะระดับจังหวัดและกลุ่มจังหวัด');}
+
+  // Debt purpose
+  const LD=latestIn(k,'dHouse',yrs);
+  if(LD){const o=DB[k][LD.y];$('tDebt').textContent=`วัตถุประสงค์ของการก่อหนี้ (ปี ${LD.y})`;
+    const t=o.dIn+o.dOut;$('sDebt').textContent=`หนี้สินรวม ${fmt(o.debt)} บาท · หนี้ในระบบ ${fmt(o.dIn/t*100,1)}% · หนี้นอกระบบ ${fmt(o.dOut/t*100,1)}%`;
+    draw('cDebt',{type:'doughnut',data:{labels:['ซื้อ/เช่าซื้อบ้านและที่ดิน','การศึกษา','อุปโภคบริโภคอื่น ๆ','ทำธุรกิจ','ทำการเกษตร','อื่น ๆ'],
+      datasets:[{data:[o.dHouse,o.dEdu,o.dCons,o.dBiz,o.dFarm,o.dOth],backgroundColor:PAL}]},options:pieOpts});}
+  else{$('tDebt').textContent='วัตถุประสงค์ของการก่อหนี้';$('sDebt').textContent='';draw('cDebt',null,'ไฟล์ต้นฉบับมีรายละเอียดหนี้สินเฉพาะระดับจังหวัดและกลุ่มจังหวัด');}
+
+  // 4 provinces comparison
+  const M=AREAS.RKSS.members;let py=null;
+  for(let i=yrs.length-1;i>=0;i--){if(M.some(m=>val(m,yrs[i],ind)!=null)){py=yrs[i];break;}}
+  $('tProv').textContent='เปรียบเทียบ 4 จังหวัด ร้อย-แก่น-สาร-สินธุ์'+(py?` (ปี ${py})`:'');
+  $('sProv').textContent=it+' · แท่งสีเข้ม = จังหวัดที่เลือก · เส้นประ = ค่าเฉลี่ยกลุ่ม';
+  if(py){const avg=val('RKSS',py,ind);
+    draw('cProv',{type:'bar',data:{labels:M.map(m=>AREAS[m].th),datasets:[
+      {label:it,data:M.map(m=>val(m,py,ind)),backgroundColor:M.map(m=>m===k?'#1e40af':'#93c5fd'),dec:idc},
+      {type:'line',label:'ค่าเฉลี่ยกลุ่ม',data:M.map(()=>avg),borderColor:'#ef4444',borderDash:[6,4],pointRadius:0,dec:idc}]},
+      options:lineOpts(idc)});}
+  else draw('cProv',null,'ไม่มีข้อมูลตัวชี้วัดนี้ระดับจังหวัดในช่วงปีที่เลือก');
+
+  renderTable(k,yrs);renderNotes(k,yrs);
+}
+
+const COLS=[['hh','ขนาดครัวเรือน (คน)',1],['exp','ค่าใช้จ่ายทั้งสิ้น/เดือน',0],['expC','อุปโภคบริโภค',0],['expN','ไม่เกี่ยวกับอุปโภคบริโภค',0],
+  ['inc','รายได้ทั้งสิ้น/เดือน',0],['incM','รายได้ที่เป็นตัวเงิน',0],['work','รายได้จากการทำงาน',0],['wage','ค่าจ้างและเงินเดือน',0],['biz','กำไรจากธุรกิจ',0],
+  ['farm','กำไรจากการเกษตร',0],['aid','เงินช่วยเหลือ',0],['prop','รายได้จากทรัพย์สิน',0],['incNM','รายได้ไม่เป็นตัวเงิน',0],['incO','รายรับอื่น ๆ',0],
+  ['gap','รายได้ส่วนเกิน',0],['debt','หนี้สินทั้งสิ้น',0],['dIn','หนี้ในระบบ',0],['dOut','หนี้นอกระบบ',0],['dti','หนี้/รายได้ทั้งปี (เท่า)',2]];
+function renderTable(k,yrs){
+  $('tbl').innerHTML=`<thead><tr><th>ปี พ.ศ.</th>${COLS.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>`+
+    yrs.map(y=>`<tr><td>${y}</td>${COLS.map(([f,,d])=>`<td>${fmt(val(k,y,f),d)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+}
+function downloadCsv(){
+  const k=cur(),yrs=range(),A=AREAS[k];
+  const rows=[['พื้นที่','ระดับ','รหัสในไฟล์','ปี พ.ศ.',...COLS.map(c=>c[1])]];
+  yrs.forEach(y=>rows.push([A.th,A.level,A.file||'คำนวณ (เฉลี่ย 4 จังหวัด)',y,...COLS.map(([f,,d])=>{const v=val(k,y,f);return v==null?'':(+v.toFixed(d===0?2:d));})]));
+  const csv='\ufeff'+rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download=`SES_${A.file||k}_${yrs[0]}-${yrs[yrs.length-1]}.csv`;a.click();
+}
+function renderNotes(k,yrs){
+  const items=[],keys=k==='RKSS'?['RKSS',...AREAS.RKSS.members]:[k];
+  if(k==='RKSS')items.push('ค่าระดับกลุ่มจังหวัด = <b>ค่าเฉลี่ยอย่างง่ายของ 4 จังหวัด</b> (ไม่ถ่วงน้ำหนักด้วยจำนวนครัวเรือน) คำนวณเฉพาะปีที่มีข้อมูลครบทั้ง 4 จังหวัด');
+  const miss=yrs.filter(y=>['exp','inc','debt'].every(f=>val(k,y,f)==null));
+  if(miss.length)items.push(`ไม่มีข้อมูลหลัก (รายได้/ค่าใช้จ่าย/หนี้สิน) ในปี: <b>${miss.join(', ')}</b>`);
+  const onlyExp=yrs.filter(y=>val(k,y,'exp')!=null&&val(k,y,'inc')==null);
+  if(onlyExp.length)items.push(`มีเฉพาะข้อมูลค่าใช้จ่าย ไม่มีรายได้/หนี้สิน ในปี: <b>${onlyExp.join(', ')}</b> (รอบสำรวจรายได้-หนี้สินเก็บแบบปีเว้นปี)`);
+  const noHH=yrs.filter(y=>val(k,y,'hh')==null&&val(k,y,'exp')!=null);
+  if(noHH.length)items.push(`ไม่มีข้อมูลขนาดครัวเรือนในปี: <b>${noHH.join(', ')}</b>`);
+  FLAGS.filter(f=>keys.includes(f.k)&&yrs.includes(f.y)).forEach(f=>items.push(`⚠ <b>${AREAS[f.k].th}</b> – ${f.m}`));
+  items.push('ค่า 0 ในไฟล์ต้นฉบับถือว่า "ไม่มีข้อมูล" และแสดงเป็น "–" เพื่อไม่ให้ค่าเฉลี่ยและกราฟคลาดเคลื่อน');
+  items.push('ตัวกรองจังหวัดสร้างจากรหัสจังหวัดในไฟล์ (cwt40 ขอนแก่น, cwt44 มหาสารคาม, cwt45 ร้อยเอ็ด, cwt46 กาฬสินธุ์) โดยตรง และตรวจสอบความครบถ้วน 11 ปีทุกครั้งที่เปิดไฟล์');
+  $('notes').innerHTML=items.map(i=>`<li>${i}</li>`).join('');
+}
+
+$('selR').onchange=onRegion;$('selG').onchange=onGroup;
+['selP','yF','yT','selI'].forEach(id=>$(id).onchange=render);
+$('btnCsv').onclick=downloadCsv;
+$('btnReset').onclick=()=>{$('selR').value='K';$('yF').value=2558;$('yT').value=2568;$('selI').value='inc';onRegion();};
+onRegion();
+</script>
+</body>
+</html>
